@@ -7,12 +7,11 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
-
-#define PORT 8080
-#define BACKLOG 10
+#include "core.h"
 
 int main() {
-    
+
+    // функционал сервака
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd == -1) {
         perror("Ошибка создания сокета");
@@ -57,7 +56,8 @@ int main() {
         close(server_fd);
         return EXIT_FAILURE;
     }
-    
+
+    // функционал клиента
     int client_fd;
     struct sockaddr_in client_addr;
     socklen_t client_len = sizeof(client_addr);
