@@ -1,7 +1,9 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/types.h>
+#include <string.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
@@ -14,7 +16,7 @@ int main() {
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd == -1) {
         perror("Ошибка создания сокета");
-        exit(EXIT_FAILURE);
+        return EXIT_FAILURE;
     }
 
     struct sockaddr_in server_addr;
@@ -24,25 +26,41 @@ int main() {
 
     if (bind(server_fd, (struct sockaddr*)&server_addr, sizeof(server_addr))) {
         perror("Ошибка привязки");
-        exit(EXIT_FAILURE);
+        close(server_fd);
+        return EXIT_FAILURE;
     }
 
     if (listen(server_fd, BACKLOG) < 0) {
         perror("Ошибка listen()");
-        exit(EXIT_FAILURE);
+        close(server_fd);
+        return EXIT_FAILURE;
     }
 
     printf("Сервер запущен на порту %d\n", PORT);
 
+    const char *body = "Hello, my friend!\r\n";
+    char response[512];
+    int resp_len = snprintf(
+        response, 
+        sizeof(response), 
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/html\r\n"
+        "Content-Length: %zu\r\n"
+        "\r\n"
+        "%s",
+        strlen(body),
+        body
+    );
+
+    if (resp_len < 0 || (size_t)resp_len >= sizeof(response)) {
+        fprintf(stderr, "Ошибка формирования ответа\n");
+        close(server_fd);
+        return EXIT_FAILURE;
+    }
+    
     int client_fd;
     struct sockaddr_in client_addr;
     socklen_t client_len = sizeof(client_addr);
-
-    char response[] = "HTTP/1.1 200 OK\r\n"
-                      "Content-Type: text/html\r\n"
-                      "Content-Length: 17\r\n"
-                      "\r\n"
-                      "Hello, my friend!\r\n";
     
     while (1) {
         printf("\nОжидание нового соединения...\n");
@@ -56,10 +74,19 @@ int main() {
         printf("Подключился клиент: %s\n", inet_ntoa(client_addr.sin_addr));
     
         char buffer[1024] = {0};
-        read(client_fd, buffer, sizeof(buffer) - 1);
-        printf("Запрос:\n%s\n", buffer);
-        write(client_fd, response, sizeof(response));
+        ssize_t nread = read(client_fd, buffer, sizeof(buffer) - 1);
+        if (nread > 0) {
+            buffer[nread] = '\0';
+            printf("Запрос:\n%s\n", buffer);
+            ssize_t sent = write(client_fd, response, (size_t)resp_len);
+            if (sent < 0) {
+                perror("Ошибка write()");
+            }
+        } else if (nread < 0) {
+            perror("Ошибка read()");
+        }
         close(client_fd);
     }
-    close(server_fd);   
+    close(server_fd);  
+    return EXIT_SUCCESS; 
 }
