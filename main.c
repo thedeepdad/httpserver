@@ -78,6 +78,7 @@ int main() {
         if (nread > 0) {
             buffer[nread] = '\0';
             printf("Запрос:\n%s\n", buffer);
+            
             ssize_t sent = write(client_fd, response, (size_t)resp_len);
             if (sent < 0) {
                 perror("Ошибка write()");
