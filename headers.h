@@ -21,4 +21,6 @@ typedef struct {
     size_t size;
 } HeaderTable;
 
+int header_table_init(HeaderTable *table, size_t capacity);
+
 #endif
