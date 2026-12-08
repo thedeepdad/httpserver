@@ -2,14 +2,14 @@
 #define HEADERS_H
 #include <stddef.h>
 
-typedef struct HeaderValue{
+typedef struct HeaderValue {
     char *value;
     struct HeaderValue *next;
 } HeaderValue;
 
 typedef struct HeaderEntry {
-    char *key;
-    HeaderValue *values;
+    const char *key;
+    HeaderValue *value_e;
 
     struct HeaderEntry *next;
 }HeaderEntry;
@@ -22,5 +22,8 @@ typedef struct {
 } HeaderTable;
 
 int header_table_init(HeaderTable *table, size_t capacity);
+int header_table_insert(HeaderTable *table, const char *key, const char *value);
+const char* header_table_get(const HeaderTable *table, const char *key);
+int header_table_remove(HeaderTable *table, const char *key);
 
 #endif
