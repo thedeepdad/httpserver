@@ -23,7 +23,7 @@ typedef struct {
 
 int header_table_init(HeaderTable *table, size_t capacity);
 int header_table_insert(HeaderTable *table, const char *key, const char *value);
-const char* header_table_get(const HeaderTable *table, const char *key);
+const HeaderValue* header_table_get(const HeaderTable *table, const char *key);
 int header_table_remove(HeaderTable *table, const char *key);
 
 #endif

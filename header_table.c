@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "core.h"
@@ -77,4 +78,31 @@ int header_table_insert(HeaderTable *table, const char *key, const char *value) 
     table->size++;
     
     return 0;
+}
+
+const HeaderValue* header_table_get(const HeaderTable* table, const char* key) {
+
+    if (table == NULL || key == NULL || table->buckets == NULL || table->capacity == 0) {return NULL;}
+    
+    size_t index = hash_function(key) % table->capacity;
+
+    HeaderEntry *entry = table->buckets[index];
+
+    while (entry != NULL) {
+        if (strcmp(entry->key, key) == 0) {
+            break;
+        } 
+        entry = entry->next;
+    }
+
+    if (entry != NULL) {
+        HeaderValue *value = entry->value_e;
+    
+        while (value != NULL) {
+            printf("%s\n", value->value);
+            value = value->next;
+        }
+    }
+    
+    return NULL;
 }
